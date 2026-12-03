@@ -1,0 +1,10 @@
+node_modules
+dist
+.env
+uploads
+__pycache__
+.venv
+chroma*
+.pytest_cache
+reset-passwords.js
+reset-database.js
