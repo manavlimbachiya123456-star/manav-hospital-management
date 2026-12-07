@@ -34,12 +34,13 @@ const paidItems = (from, to) => ({ status: 'PAID', paid_at: { $gte: from, $lt: t
 exports.monthly = wrap(async (req, res) => {
   const { key, from, to, prevFrom, days } = parseMonth(req.query.month);
   const pay = { created_at: { $gte: from, $lt: to } };
-  const [byDay, byMethod, cats, patients, newCases, admissions, discharges, prev, perDoctor, pending] = await Promise.all([
+  const [byDay, byMethod, cats, patients, newCases, emergencies, admissions, discharges, prev, perDoctor, pending] = await Promise.all([
     Payment.aggregate([{ $match: pay }, { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$created_at', timezone: TZ } }, v: { $sum: '$amount' } } }]),
     Payment.aggregate([{ $match: pay }, { $group: { _id: '$method', t: { $sum: '$amount' }, n: { $sum: 1 } } }]),
     InvoiceItem.aggregate([{ $match: paidItems(from, to) }, { $group: { _id: '$category', t: { $sum: '$amount' } } }]),
     Encounter.countDocuments({ created_at: { $gte: from, $lt: to }, status: REAL }),
     Encounter.countDocuments({ created_at: { $gte: from, $lt: to }, status: REAL, case_type: 'NEW' }),
+    Encounter.countDocuments({ created_at: { $gte: from, $lt: to }, status: REAL, is_emergency: true }),
     Admission.countDocuments({ admitted_at: { $gte: from, $lt: to } }),
     Admission.countDocuments({ discharged_at: { $gte: from, $lt: to } }),
     Payment.aggregate([{ $match: { created_at: { $gte: prevFrom, $lt: from } } }, { $group: { _id: null, t: { $sum: '$amount' } } }]),
@@ -76,7 +77,7 @@ exports.monthly = wrap(async (req, res) => {
     best_day: best && best.value > 0 ? best : null,
     avg_per_active_day: activeDays.length ? money(collected / activeDays.length) : 0,
     previous: { label: label(monthKey(prevFrom)), collected: prevTotal, change_pct: prevTotal > 0 ? Math.round(((collected - prevTotal) / prevTotal) * 1000) / 10 : null },
-    patients: { total: patients, new_cases: newCases, old_cases: patients - newCases, admissions, discharges, avg_income_per_visit: patients ? money(collected / patients) : 0 },
+    patients: { total: patients, new_cases: newCases, old_cases: patients - newCases, emergency_cases: emergencies, admissions, discharges, avg_income_per_visit: patients ? money(collected / patients) : 0 },
     doctors: perDoctor
       .map((d) => ({ id: String(d._id), name: nameOf.get(String(d._id)) || 'Doctor', visits: d.visits.length, revenue: money(d.revenue) }))
       .sort((a, b) => b.revenue - a.revenue),

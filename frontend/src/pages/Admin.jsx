@@ -144,6 +144,7 @@ export function AdminSettings() {
         <div className="row">
           <Field label="New case fee (₹)"><input type="number" min="0" value={f.consultation_fee_new ?? ''} onChange={set('consultation_fee_new')} /></Field>
           <Field label="Old case fee (₹)"><input type="number" min="0" value={f.consultation_fee_old ?? ''} onChange={set('consultation_fee_old')} /></Field>
+          <Field label="Emergency case fee (₹)"><input type="number" min="0" value={f.consultation_fee_emergency ?? ''} onChange={set('consultation_fee_emergency')} /></Field>
         </div>
         <button className="btn lg" disabled={busy}>{busy ? 'Saving…' : 'Save Settings'}</button>
       </form>

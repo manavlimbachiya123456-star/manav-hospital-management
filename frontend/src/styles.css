@@ -146,3 +146,8 @@ tr.total td { font-weight: 700; border-top: 2px solid var(--navy); background: #
 .mic.on { background: var(--red); border-color: var(--red); color: #fff; animation: pulse 1.2s ease-in-out infinite; }
 @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(179,38,30,.45); } 50% { box-shadow: 0 0 0 8px rgba(179,38,30,0); } }
 .voice-lang { width: auto; margin: 0; padding: 5px 8px; font-size: 13px; }
+
+/* emergency toggle */
+.emg { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; margin-bottom: 14px; border: 1.5px solid var(--line, #d7dce5); border-radius: 12px; cursor: pointer; }
+.emg input { width: 20px; height: 20px; margin-top: 2px; accent-color: #c62828; }
+.emg.on { border-color: #c62828; background: #fdecec; }

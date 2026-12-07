@@ -70,7 +70,7 @@ export default function Revenue() {
                 cols={[{ h: 'Method', r: (r) => r.k }, { h: 'Amount', num: true, r: (r) => money(r.v) }, { h: 'Share', num: true, r: (r) => pct(r.v, d.collected) }]}
                 foot={<tr className="total"><td>Total collected</td><td className="num">{money(d.collected)}</td><td className="num">100%</td></tr>}
               />
-              <div className="muted small mt">Admissions {d.patients.admissions} · Discharges {d.patients.discharges} · New cases {d.patients.new_cases} · Old cases {d.patients.old_cases}</div>
+              <div className="muted small mt">Admissions {d.patients.admissions} · Discharges {d.patients.discharges} · New cases {d.patients.new_cases} · Old cases {d.patients.old_cases} · Emergency cases {d.patients.emergency_cases ?? 0}</div>
             </div>
           </div>
 

@@ -53,6 +53,7 @@ const Encounter = make('Encounter', {
   patient: ref('Patient', { required: true, index: true }),
   doctor: ref('Doctor', { required: true }),
   case_type: { type: String, enum: ['NEW', 'OLD'], required: true },
+  is_emergency: { type: Boolean, default: false, index: true },
   status: {
     type: String, index: true, default: 'PAYMENT_PENDING',
     enum: ['PAYMENT_PENDING', 'WAITING', 'IN_CONSULTATION', 'COMPLETED', 'ADMITTED', 'CLOSED', 'CANCELLED'],

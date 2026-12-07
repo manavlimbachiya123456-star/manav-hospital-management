@@ -7,6 +7,7 @@ const DEFAULTS = {
   hospital_email: 'info@manavhospital.example',
   consultation_fee_new: '500',
   consultation_fee_old: '300',
+  consultation_fee_emergency: '1000',
 };
 
 async function getAll() {

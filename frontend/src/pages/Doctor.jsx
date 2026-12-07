@@ -5,7 +5,7 @@ import { api, openFile } from '../services/api';
 import useLoad from '../hooks/useLoad';
 import { useAuth } from '../hooks/useAuth';
 import { fmtDate, fmtTime, isoToday, token3, CASE } from '../utils/format';
-import { Alert, Badge, Confirm, Field, Loading, PageHead, PatientLink, Pid, Stat, Table } from '../components/ui';
+import { Alert, Badge, CaseTag, Confirm, Field, Loading, PageHead, PatientLink, Pid, Stat, Table } from '../components/ui';
 import AiPanel from '../components/AiPanel';
 import { VoiceField } from '../components/VoiceField';
 
@@ -48,7 +48,7 @@ export function DoctorHome() {
             cols={[
               { h: 'Token', r: (r) => <b style={{ fontSize: 18 }}>{token3(r.token_no)}</b> },
               { h: 'Patient', r: (r) => <PatientLink p={r.patient} /> },
-              { h: 'Case', r: (r) => CASE[r.case_type] },
+              { h: 'Case', r: (r) => <CaseTag r={r} /> },
               { h: 'Time', r: (r) => fmtTime(r.time) },
               { h: 'Status', r: (r) => <Badge status={r.status} /> },
               { h: '', r: (r) => (r.status === 'WAITING' ? <button className="btn sm" onClick={async () => { try { await api.post(`/doctor/encounters/${r.id}/start`); nav(`/doctor/consultation/${r.id}`); } catch (e) { setErr(e.message); } }}>Start Consultation</button>

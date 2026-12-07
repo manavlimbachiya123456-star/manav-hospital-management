@@ -122,7 +122,7 @@ exports.getSettings = wrap(async (req, res) => res.json(await settings.getAll())
 
 exports.putSettings = wrap(async (req, res) => {
   const b = req.body || {};
-  for (const k of ['consultation_fee_new', 'consultation_fee_old']) {
+  for (const k of ['consultation_fee_new', 'consultation_fee_old', 'consultation_fee_emergency']) {
     if (b[k] !== undefined && !(Number(b[k]) >= 0)) throw new AppError(400, 'Consultation charges must be valid amounts.', 'VALIDATION');
   }
   if (b.hospital_name !== undefined && !str(b.hospital_name)) throw new AppError(400, 'Hospital name cannot be empty.', 'VALIDATION');

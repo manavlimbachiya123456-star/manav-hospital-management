@@ -5,7 +5,7 @@ import { api, openFile } from '../services/api';
 import useLoad from '../hooks/useLoad';
 import { useAuth } from '../hooks/useAuth';
 import { money, fmtTime, token3, CASE } from '../utils/format';
-import { Alert, Badge, Confirm, Field, Loading, PageHead, PatientLink, Pid, Table, useDebounced } from '../components/ui';
+import { Alert, Badge, CaseTag, Confirm, Field, Loading, PageHead, PatientLink, Pid, Table, useDebounced } from '../components/ui';
 
 const METHODS = ['Cash', 'UPI', 'Card'];
 
@@ -55,7 +55,7 @@ function Payment({ visit, onPaid, onCancelled }) {
       <dl className="kv mb">
         <dt>Patient</dt><dd>{visit.patient.full_name}</dd>
         <dt>Patient ID</dt><dd><Pid>{visit.patient.patient_code}</Pid></dd>
-        <dt>Case</dt><dd>{CASE[visit.case_type]} Case</dd>
+        <dt>Case</dt><dd>{CASE[visit.case_type]} Case {visit.is_emergency && <span className="badge red">EMERGENCY</span>}</dd>
         <dt>Doctor</dt><dd>{visit.doctor_name}</dd>
         <dt>Consultation Fee</dt><dd style={{ fontSize: 24, color: 'var(--navy)', fontWeight: 700 }}>{money(fee?.amount)}</dd>
       </dl>
@@ -108,6 +108,7 @@ export function VisitNew() {
   const [patient, setPatient] = useState(null);
   const [type, setType] = useState(sp.get('type') === 'OLD' ? 'OLD' : 'NEW');
   const [doctorId, setDoctorId] = useState('');
+  const [emergency, setEmergency] = useState(false);
   const [visit, setVisit] = useState(null);
   const [paid, setPaid] = useState(null);
   const [err, setErr] = useState('');
@@ -124,7 +125,7 @@ export function VisitNew() {
   const create = async () => {
     if (!doctorId) { setErr('Please select a doctor.'); return; }
     setBusy(true); setErr('');
-    try { setVisit(await api.post('/visits', { patient_id: patient.id, case_type: type, doctor_id: doctorId })); } catch (e) {
+    try { setVisit(await api.post('/visits', { patient_id: patient.id, case_type: type, doctor_id: doctorId, is_emergency: emergency })); } catch (e) {
       setErr(e.message);
       if (e.data?.code === 'ACTIVE_VISIT' && e.data.encounter_id) setVisit(null);
     } finally { setBusy(false); }
@@ -136,7 +137,7 @@ export function VisitNew() {
   }
   if (visit) return <Alert kind="info">This visit is already paid (status: <Badge status={visit.status} />). <Link to="/queue">Go to queue</Link></Alert>;
 
-  const fee = type === 'NEW' ? settings.consultation_fee_new : settings.consultation_fee_old;
+  const fee = emergency ? settings.consultation_fee_emergency : type === 'NEW' ? settings.consultation_fee_new : settings.consultation_fee_old;
   return (
     <>
       <PageHead title="Create Visit" sub="Step 1 of 2 – choose the patient, case type and doctor" />
@@ -152,13 +153,17 @@ export function VisitNew() {
               <button type="button" className={`btn lg sec ${type === 'NEW' ? 'on' : ''}`} onClick={() => setType('NEW')}>NEW CASE</button>
               <button type="button" className={`btn lg sec ${type === 'OLD' ? 'on' : ''}`} onClick={() => setType('OLD')}>OLD CASE</button>
             </div>
+            <label className={`emg ${emergency ? 'on' : ''}`}>
+              <input type="checkbox" checked={emergency} onChange={(e) => setEmergency(e.target.checked)} />
+              <span><b>Emergency case</b> – fixed fee {money(settings.consultation_fee_emergency)}, goes to the front of the queue</span>
+            </label>
             <Field label="Doctor" required>
               <select value={doctorId} onChange={(e) => setDoctorId(e.target.value)}>
                 <option value="">Select doctor…</option>
                 {(docs.data || []).map((d) => <option key={d.id} value={d.id}>{d.name}{d.specialization ? ` – ${d.specialization}` : ''}</option>)}
               </select>
             </Field>
-            <div className="alert info">Consultation fee for a {CASE[type].toLowerCase()} case: <b>{money(fee)}</b></div>
+            <div className={`alert ${emergency ? 'err' : 'info'}`}>{emergency ? 'Emergency' : `Consultation fee for a ${CASE[type].toLowerCase()} case`} fee: <b>{money(fee)}</b></div>
             <button className="btn lg" onClick={create} disabled={busy || !!patient.active_visit}>{busy ? 'Creating…' : 'Create Visit'}</button>
           </>
         )}
@@ -185,7 +190,7 @@ export function Queue() {
               { h: 'Token', r: (r) => <b style={{ fontSize: 18 }}>{token3(r.token_no)}</b> },
               { h: 'Patient', r: (r) => <PatientLink p={r.patient} /> },
               { h: 'Patient ID', r: (r) => <Pid>{r.patient.patient_code}</Pid> },
-              { h: 'Case', r: (r) => CASE[r.case_type] },
+              { h: 'Case', r: (r) => <CaseTag r={r} /> },
               { h: 'Doctor', r: (r) => r.doctor_name },
               { h: 'Time', r: (r) => fmtTime(r.time) },
               { h: 'Status', r: (r) => <Badge status={r.status} /> },

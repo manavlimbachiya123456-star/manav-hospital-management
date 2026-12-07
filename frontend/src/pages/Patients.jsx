@@ -115,7 +115,7 @@ export function PatientSearch({ history }) {
 function Visit({ v, clinical }) {
   return (
     <div className="visit">
-      <div className="d">{fmtDate(v.date)} <span className="muted small" style={{ fontWeight: 400 }}>· {CASE[v.case_type]} case · Token {token3(v.token_no)} · {v.doctor_name}</span> <Badge status={v.status} /></div>
+      <div className="d">{fmtDate(v.date)} <span className="muted small" style={{ fontWeight: 400 }}>· {v.is_emergency ? 'Emergency · ' : ''}{CASE[v.case_type]} case · Token {token3(v.token_no)} · {v.doctor_name}</span> <Badge status={v.status} /></div>
       {v.admission && <div className="small">Admission <b>{v.admission.code}</b> · Room {v.admission.room_no} · <Badge status={v.admission.status} /></div>}
       {clinical && (
         <div className="small" style={{ marginTop: 4 }}>

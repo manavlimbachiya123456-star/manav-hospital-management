@@ -3,7 +3,7 @@ import { BedDouble, FilePlus, FileClock, UserPlus } from 'lucide-react';
 import { api } from '../services/api';
 import useLoad from '../hooks/useLoad';
 import { money, fmtTime, token3, CASE } from '../utils/format';
-import { Alert, Badge, Loading, PageHead, PatientLink, Stat, Table } from '../components/ui';
+import { Alert, Badge, CaseTag, Loading, PageHead, PatientLink, Stat, Table } from '../components/ui';
 
 export default function Dashboard() {
   const d = useLoad(() => api.get('/dashboard/reception'), [], 20000);
@@ -43,7 +43,7 @@ export default function Dashboard() {
           cols={[
             { h: 'Token', r: (r) => <b>{token3(r.token_no)}</b> },
             { h: 'Patient', r: (r) => <PatientLink p={r.patient} /> },
-            { h: 'Case', r: (r) => CASE[r.case_type] },
+            { h: 'Case', r: (r) => <CaseTag r={r} /> },
             { h: 'Doctor', r: (r) => r.doctor_name },
             { h: 'Time', r: (r) => fmtTime(r.time) },
             { h: 'Status', r: (r) => <Badge status={r.status} /> },

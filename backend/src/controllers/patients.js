@@ -97,7 +97,7 @@ exports.history = wrap(async (req, res) => {
     const c = cMap.get(String(e._id));
     const adm = aMap.get(String(e._id));
     return {
-      id: e.id, date: e.created_at, status: e.status, case_type: e.case_type, token_no: e.token_no,
+      id: e.id, date: e.created_at, status: e.status, case_type: e.case_type, is_emergency: !!e.is_emergency, token_no: e.token_no,
       doctor_name: e.doctor?.user?.full_name,
       admission: adm ? { id: adm.id, code: adm.admission_code, room_no: adm.room.room_no, status: adm.status } : null,
       ...(clinical && c ? {

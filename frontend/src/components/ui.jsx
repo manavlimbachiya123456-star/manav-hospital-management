@@ -12,6 +12,10 @@ export function Badge({ status, label, tone }) {
   return <span className={`badge ${tone || t}`}>{label || text}</span>;
 }
 
+export const CaseTag = ({ r }) => (
+  <>{{ NEW: 'New', OLD: 'Old' }[r.case_type]}{r.is_emergency && <> <span className="badge red">EMERGENCY</span></>}</>
+);
+
 export const Spinner = () => <span className="spinner" role="status" aria-label="Loading" />;
 export const Loading = ({ text = 'Loading…' }) => <div className="loading"><Spinner /> <span style={{ marginLeft: 8 }}>{text}</span></div>;
 export const Alert = ({ kind = 'err', children }) => (children ? <div className={`alert ${kind}`} role={kind === 'err' ? 'alert' : 'status'}>{children}</div> : null);

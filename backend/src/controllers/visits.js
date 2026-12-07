@@ -34,6 +34,7 @@ exports.doctors = wrap(async (req, res) => {
 // Creates a NEW encounter for a new or returning patient. Never duplicates the patient.
 exports.create = wrap(async (req, res) => {
   const { patient_id: patientId, case_type: caseType, doctor_id: doctorId } = req.body || {};
+  const emergency = req.body?.is_emergency === true || req.body?.is_emergency === 'true';
   if (!['NEW', 'OLD'].includes(caseType)) throw new AppError(400, 'Please select New Case or Old Case.', 'VALIDATION');
   const patient = await findOr404(Patient, patientId, 'Patient');
   const doctor = await findOr404(Doctor, doctorId, 'Doctor', 'user');
@@ -44,19 +45,19 @@ exports.create = wrap(async (req, res) => {
     throw new AppError(409, 'This patient already has an active visit today. Please complete or cancel it first.', 'ACTIVE_VISIT', { encounter_id: active.id });
   }
   const s = await settings.getAll();
-  const fee = Number(caseType === 'NEW' ? s.consultation_fee_new : s.consultation_fee_old);
+  const fee = Number(emergency ? s.consultation_fee_emergency : caseType === 'NEW' ? s.consultation_fee_new : s.consultation_fee_old);
 
   const enc = await withTransaction(async (session) => {
     const e = await new Encounter({
-      patient: patient._id, doctor: doctor._id, case_type: caseType, created_by: req.user.id,
+      patient: patient._id, doctor: doctor._id, case_type: caseType, is_emergency: emergency, created_by: req.user.id,
     }).save({ session });
     const inv = await billing.ensureInvoice(e, session);
     await billing.addItem(inv, {
-      description: `Consultation fee (${caseType === 'NEW' ? 'New case' : 'Old case'})`, category: 'consultation', amount: fee, userId: req.user.id,
+      description: `${emergency ? 'Emergency consultation fee' : 'Consultation fee'} (${caseType === 'NEW' ? 'New case' : 'Old case'})`, category: 'consultation', amount: fee, userId: req.user.id,
     }, session);
     return e;
   });
-  await audit(req.user, `Created ${caseType.toLowerCase()} case visit`, patient.patient_code);
+  await audit(req.user, `Created ${emergency ? 'EMERGENCY ' : ''}${caseType.toLowerCase()} case visit`, patient.patient_code);
   res.status(201).json(await detail(enc._id, req.user.role));
 });
 
@@ -94,9 +95,9 @@ exports.queue = wrap(async (req, res) => {
   };
   if (req.user.role === 'doctor') filter.doctor = req.user.doctorId;
   else if (req.query.doctor) filter.doctor = req.query.doctor;
-  const encs = await Encounter.find(filter).sort({ token_no: 1 }).populate(POPULATE);
+  const encs = await Encounter.find(filter).sort({ is_emergency: -1, token_no: 1 }).populate(POPULATE); // emergencies first
   res.json(encs.map((e) => ({
-    id: e.id, token_no: e.token_no, case_type: e.case_type, status: e.status, time: e.created_at,
+    id: e.id, token_no: e.token_no, case_type: e.case_type, is_emergency: !!e.is_emergency, status: e.status, time: e.created_at,
     patient: { id: e.patient.id, patient_code: e.patient.patient_code, full_name: e.patient.full_name },
     doctor_name: e.doctor.user.full_name, doctor_id: e.doctor.id,
   })));
