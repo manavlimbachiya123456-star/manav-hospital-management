@@ -164,6 +164,23 @@ const block = function blockAuditChange() { throw new Error('Audit log is read-o
 audit.schema.pre('save', function guard() { if (!this.isNew) throw new Error('Audit log is read-only'); });
 const AuditLog = audit.model;
 
+// One end-of-day cash count per cashier per day. Never edited after it is submitted.
+const cc = make('CashClosing', {
+  date: { type: String, required: true, index: true }, // local calendar day, YYYY-MM-DD
+  user: ref('User', { required: true }),
+  expected_cash: { type: Number, required: true },
+  expected_upi: { type: Number, required: true },
+  expected_card: { type: Number, required: true },
+  expected_total: { type: Number, required: true },
+  payments_count: { type: Number, default: 0 },
+  counted_cash: { type: Number, required: true, min: 0 },
+  difference: { type: Number, required: true }, // counted - expected (negative = shortage)
+  note: String,
+  closed_at: { type: Date, default: Date.now },
+});
+cc.schema.index({ date: 1, user: 1 }, { unique: true });
+const CashClosing = cc.model;
+
 const AiSummary = make('AiSummary', {
   patient: ref('Patient', { required: true, index: true }),
   summary: { type: String, required: true },
@@ -173,5 +190,5 @@ const AiSummary = make('AiSummary', {
 
 module.exports = {
   Counter, nextSeq, Setting, User, Doctor, Patient, Encounter, Consultation, Prescription, MedicalReport,
-  Room, Admission, Service, Invoice, InvoiceItem, Payment, AuditLog, AiSummary,
+  Room, Admission, Service, Invoice, InvoiceItem, Payment, AuditLog, AiSummary, CashClosing,
 };

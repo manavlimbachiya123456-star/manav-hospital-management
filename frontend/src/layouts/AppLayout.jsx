@@ -31,6 +31,7 @@ const MENUS = {
     { to: '/billing/payments', label: 'Payments', icon: Wallet, sub: true },
     { to: '/billing/pending', label: 'Pending Bills', icon: Receipt, sub: true },
     { to: '/billing/final', label: 'Final Bills', icon: FileText, sub: true },
+    { to: '/billing/cash-closing', label: 'Daily Cash Closing', icon: Banknote, sub: true },
     { to: '/reports', label: 'Reports', icon: BarChart3 },
     { to: '/settings', label: 'Settings', icon: Settings },
   ],
@@ -42,6 +43,7 @@ const MENUS = {
   admin: [
     { to: '/admin', label: 'Dashboard', icon: Home, end: true },
     { to: '/admin/revenue', label: 'Monthly Revenue', icon: TrendingUp },
+    { to: '/admin/cash-closing', label: 'Cash Closing', icon: Banknote },
     { to: '/patients', label: 'Patients', icon: Users, end: true },
     { to: '/admissions', label: 'Admissions', icon: ClipboardList, end: true },
     { to: '/admissions/rooms', label: 'Rooms & Rates', icon: DoorOpen },

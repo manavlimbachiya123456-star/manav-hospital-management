@@ -11,6 +11,8 @@ import { AdmissionNew, AdmissionsCurrent, AdmissionDetail, Rooms } from '../page
 import { BillList, BillDetail, PaymentsList } from '../pages/Billing';
 import { Reports, SettingsPage } from '../pages/Reports';
 import Revenue from '../pages/Revenue';
+import CashClosing from '../pages/CashClosing';
+import CashClosings from '../pages/CashClosings';
 import { AdminDashboard, AdminDoctors, AdminServices, AdminSettings, AdminAudit } from '../pages/Admin';
 
 function Guard({ roles, children }) {
@@ -43,6 +45,7 @@ export default function AppRoutes() {
         <Route path="/admissions/new" element={G(REC, <AdmissionNew />)} />
         <Route path="/admissions/rooms" element={G(FIN, <Rooms />)} />
         <Route path="/admissions/:id" element={G(FIN, <AdmissionDetail />)} />
+        <Route path="/billing/cash-closing" element={G(REC, <CashClosing />)} />
         <Route path="/billing/payments" element={G(FIN, <PaymentsList />)} />
         <Route path="/billing/pending" element={G(FIN, <BillList kind="pending" />)} />
         <Route path="/billing/final" element={G(FIN, <BillList kind="final" />)} />
@@ -50,6 +53,7 @@ export default function AppRoutes() {
         <Route path="/reports" element={G(FIN, <Reports />)} />
         <Route path="/settings" element={G(['reception', 'doctor'], <SettingsPage />)} />
         <Route path="/admin" element={G(ADM, <AdminDashboard />)} />
+        <Route path="/admin/cash-closing" element={G(ADM, <CashClosings />)} />
         <Route path="/admin/revenue" element={G(ADM, <Revenue />)} />
         <Route path="/admin/doctors" element={G(ADM, <AdminDoctors />)} />
         <Route path="/admin/services" element={G(ADM, <AdminServices />)} />

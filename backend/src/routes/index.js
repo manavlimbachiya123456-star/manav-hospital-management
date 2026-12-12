@@ -10,6 +10,7 @@ const adm = require('../controllers/admissions');
 const bill = require('../controllers/billing');
 const admin = require('../controllers/admin');
 const revenue = require('../controllers/revenue');
+const cash = require('../controllers/cashClosing');
 
 const r = express.Router();
 const REC = requireRole('reception');
@@ -90,6 +91,9 @@ r.get('/billing/discharge/:id.pdf', requireRole('reception', 'admin', 'doctor'),
 // Dashboards, reports, settings, administration
 r.get('/dashboard/reception', REC, admin.receptionDashboard);
 r.get('/dashboard/admin', ADM, admin.adminDashboard);
+r.get('/cash-closing/today', REC, cash.today);
+r.post('/cash-closing', REC, cash.close);
+r.get('/admin/cash-closings', ADM, cash.list);
 r.get('/reports/daily', FIN_VIEW, admin.dailyReport);
 r.get('/settings', admin.getSettings);
 r.put('/admin/settings', ADM, admin.putSettings);
